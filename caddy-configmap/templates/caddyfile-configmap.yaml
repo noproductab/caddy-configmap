@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: caddy-config
+data:
+  Caddyfile: |
+    {
+      # Global configuration
+      servers {
+        listener_wrappers {
+          http_redirect
+        }
+        protocols h1 h2 h3
+      }
+
+      # Admin API disabled for security
+      admin off
+
+      # Set process configuration
+      processes 2
+      threads 10
+    }
+
+    # Server block listening on port 8080
+    :8080 {
+      # Serve files from the root directory
+      root * /usr/share/caddy
+
+      # Enable file server
+      file_server
+
+      # Default file to serve
+      try_files {path} /index.html
+
+      # Security headers
+      header {
+        # Remove server information
+        -Server
+
+        # Security headers
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        X-XSS-Protection "1; mode=block"
+        Referrer-Policy strict-origin-when-cross-origin
+        Content-Security-Policy "default-src 'self'"
+      }
+
+      # Logging
+      log {
+        output stdout
+        format console
+        level INFO
+      }
+    }

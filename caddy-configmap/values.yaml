@@ -1,0 +1,16 @@
+replicaCount: 1
+
+indexHtml: |
+  <html>
+    <head><title>Welcome</title></head>
+    <body><h1>Hello from ConfigMap!</h1></body>
+  </html>
+
+image:
+  repository: caddy
+  tag: 2.9.1-alpine
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
